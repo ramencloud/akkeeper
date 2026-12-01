@@ -1,0 +1,2 @@
+# actions.lock decides which action commits the workflows run.
+/.github/workflows/actions.lock @puchta

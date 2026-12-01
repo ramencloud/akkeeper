@@ -1,3 +1,4 @@
+# Copy of ramencloud/ff-actions verify-lockfile.yml at v0.8.7; this public repository cannot call the private workflow.
 # Fails when .github/workflows/actions.lock is out of sync with the
 # workflows or a locked pin no longer verifies upstream.
 
@@ -8,18 +9,29 @@ on:
   push:
     branches:
       - master
+  # A locked pin can stop verifying upstream without a change here.
+  schedule:
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  verify-lockfile:
+    name: verify-lockfile
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v2.8.0
         with:
           persist-credentials: false
-      - run: gh extension install github/gh-actions-lock --pin v0.4.1
-      - run: gh actions-lock --verify
+      - name: Install gh-actions-lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+      - name: Verify lockfile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh actions-lock --verify
